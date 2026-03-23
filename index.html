@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINN 6216 · Practice Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f7f5f1;
+  --paper:    #ffffff;
+  --ink:      #1a1714;
+  --ink2:     #3c3830;
+  --ink3:     #6b6455;
+  --ink4:     #a89f90;
+  --rule:     #e5e0d8;
+  --rule2:    #cdc7bb;
+  --rust:     #b84a2e;
+  --rust-bg:  #fdf0ec;
+  --rust-mid: #d4614a;
+  --navy:     #1d3461;
+  --navy-bg:  #eef2f8;
+  --navy-mid: #3d5a8a;
+  --gold:     #9a6d0a;
+  --gold-bg:  #fdf6e3;
+  --gold-mid: #c49020;
+  --green:    #2a5c45;
+  --green-bg: #edf7f1;
+  --green-mid:#3d8a62;
+  --red:      #c0392b;
+  --red-bg:   #fdf0ee;
+  --serif:    'Playfair Display', Georgia, serif;
+  --mono:     'JetBrains Mono', monospace;
+  --sans:     'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ── NAV ── */
+.topnav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(247,245,241,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; gap: 0;
+  padding: 0 2rem; height: 52px;
+}
+.topnav-logo {
+  font-family: var(--serif); font-size: 15px; font-weight: 700;
+  color: var(--ink); margin-right: 1.5rem; white-space: nowrap;
+}
+.tab-btns { display: flex; gap: 2px; flex: 1; overflow-x: auto; }
+.tab-btn {
+  padding: 6px 16px; border: none; background: transparent;
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  color: var(--ink4); cursor: pointer; border-radius: 6px;
+  transition: all .15s; white-space: nowrap;
+}
+.tab-btn:hover { background: var(--rule); color: var(--ink2); }
+.tab-btn.active { background: var(--rust-bg); color: var(--rust); }
+.score-bar {
+  display: flex; gap: 8px; margin-left: auto; flex-shrink: 0;
+  font-family: var(--mono); font-size: 11px;
+}
+.sc { padding: 3px 10px; border-radius: 10px; border: 1px solid; }
+.sc-g { color: var(--green); border-color: var(--green-mid); background: var(--green-bg); }
+.sc-p { color: var(--gold);  border-color: var(--gold-mid);  background: var(--gold-bg); }
+.sc-m { color: var(--red);   border-color: var(--red);       background: var(--red-bg); }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── EXAM SCREEN ── */
+.exam-wrap {
+  max-width: 860px; margin: 0 auto;
+  padding: 2.5rem 2rem 5rem;
+}
+.exam-header {
+  border-bottom: 2px solid var(--ink); padding-bottom: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+.exam-eyebrow {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink4); margin-bottom: .5rem;
+}
+.exam-title {
+  font-family: var(--serif); font-size: 30px; font-weight: 700;
+  color: var(--ink); margin-bottom: .35rem;
+}
+.exam-meta {
+  display: flex; gap: 2rem; font-size: 12px; color: var(--ink3);
+  margin-top: .6rem;
+}
+.instruction-box {
+  background: var(--navy-bg); border-left: 3px solid var(--navy-mid);
+  padding: 10px 14px; border-radius: 0 6px 6px 0;
+  font-size: 12.5px; color: var(--ink2); margin-bottom: 2.5rem;
+  line-height: 1.6;
+}
+
+/* ── QUESTION BLOCK ── */
+.q-block {
+  background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 10px; margin-bottom: 2rem; overflow: hidden;
+  transition: border-color .15s;
+}
+.q-block:hover { border-color: var(--rule2); }
+
+.q-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+}
+.q-num-badge {
+  font-family: var(--serif); font-size: 20px; font-weight: 700;
+  color: var(--rust); min-width: 32px;
+}
+.q-title {
+  font-family: var(--serif); font-size: 15px; font-weight: 500;
+  color: var(--ink); flex: 1;
+}
+.q-pts {
+  font-family: var(--mono); font-size: 10px;
+  padding: 2px 9px; border-radius: 10px;
+  border: 1px solid var(--rust); color: var(--rust);
+  background: var(--rust-bg); flex-shrink: 0;
+}
+.diff-chip {
+  font-family: var(--mono); font-size: 10px;
+  padding: 2px 9px; border-radius: 10px;
+  border: 1px solid; flex-shrink: 0;
+}
+.de { color: var(--green); border-color: var(--green-mid); background: var(--green-bg); }
+.dm { color: var(--gold);  border-color: var(--gold-mid);  background: var(--gold-bg); }
+.dh { color: var(--red);   border-color: var(--red);       background: var(--red-bg); }
+
+.q-body { padding: 20px 22px; }
+
+/* ── FORMULA HINT ── */
+.hint-toggle {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 13px; background: var(--gold-bg);
+  border: 1px solid var(--gold-mid); border-radius: 7px;
+  font-size: 12px; font-weight: 500; color: var(--gold);
+  cursor: pointer; transition: all .14s; width: 100%;
+  text-align: left; margin-bottom: 12px;
+}
+.hint-toggle:hover { background: #fdf0d0; }
+.hint-toggle .ht-chevron { margin-left: auto; transition: transform .2s; font-size: 10px; }
+.hint-toggle.open .ht-chevron { transform: rotate(180deg); }
+
+.hint-panel {
+  display: none; background: var(--gold-bg);
+  border: 1px solid var(--gold-mid); border-top: none;
+  border-radius: 0 0 7px 7px; padding: 12px 15px 14px;
+  margin-top: -12px; margin-bottom: 12px;
+}
+.hint-panel.open { display: block; }
+.hint-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
+}
+.hint-formula {
+  font-family: var(--mono); font-size: 12px; color: var(--ink2);
+  line-height: 1.85; white-space: pre-wrap;
+  border-left: 2px solid var(--gold-mid); padding-left: 10px;
+  margin-bottom: 6px;
+}
+.hint-note { font-size: 11px; color: var(--gold); font-style: italic; line-height: 1.5; }
+
+/* ── PARTS ── */
+.part { margin-bottom: 14px; }
+.part-label {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--navy-mid); margin-bottom: 5px;
+}
+.part-text { font-size: 13.5px; color: var(--ink); line-height: 1.6; margin-bottom: 8px; }
+.part-pts { font-size: 11px; color: var(--ink4); margin-bottom: 5px; font-family: var(--mono); }
+
+/* ── ANSWER AREA ── */
+.ans-toggle {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 13px; background: var(--navy-bg);
+  border: 1px solid var(--navy-mid); border-radius: 7px;
+  font-size: 12px; font-weight: 500; color: var(--navy);
+  cursor: pointer; transition: all .14s; width: 100%;
+  text-align: left; margin-top: 8px;
+}
+.ans-toggle:hover { background: #dce8f5; }
+.ans-toggle .at-chev { margin-left: auto; transition: transform .2s; font-size: 10px; }
+.ans-toggle.open .at-chev { transform: rotate(180deg); }
+
+.ans-panel {
+  display: none; border: 1px solid var(--navy-mid);
+  border-top: none; border-radius: 0 0 7px 7px;
+  background: var(--paper); margin-bottom: 8px;
+}
+.ans-panel.open { display: block; }
+.ans-head {
+  padding: 7px 14px; background: var(--navy-bg);
+  border-bottom: 1px solid var(--navy-mid);
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--navy-mid);
+}
+.ans-body { padding: 14px 16px; font-size: 13px; color: var(--ink2); line-height: 1.7; }
+.ans-body .k { font-weight: 600; color: var(--ink); }
+.fline {
+  font-family: var(--mono); font-size: 12px;
+  background: var(--navy-bg); border: 1px solid var(--rule);
+  border-left: 3px solid var(--navy-mid); border-radius: 4px;
+  padding: 8px 12px; margin: 8px 0; color: var(--navy);
+  line-height: 1.85; white-space: pre-wrap; display: block;
+}
+.warn {
+  background: var(--red-bg); border: 1px solid rgba(192,57,43,.2);
+  border-radius: 5px; padding: 8px 12px; margin: 8px 0;
+  color: var(--red); font-size: 12px; line-height: 1.55;
+}
+.note {
+  background: var(--green-bg); border: 1px solid rgba(42,92,69,.2);
+  border-radius: 5px; padding: 8px 12px; margin: 8px 0;
+  color: var(--green); font-size: 12px; line-height: 1.55;
+}
+
+/* ── GRADE ROW ── */
+.grade-row {
+  display: flex; gap: 8px; margin-top: 12px;
+}
+.gb {
+  flex: 1; padding: 7px; border-radius: 6px;
+  border: 1px solid; background: transparent;
+  font-family: var(--sans); font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .13s;
+}
+.gb-g { border-color: var(--green-mid); color: var(--green); }
+.gb-g:hover { background: var(--green-bg); }
+.gb-p { border-color: var(--gold-mid); color: var(--gold); }
+.gb-p:hover { background: var(--gold-bg); }
+.gb-m { border-color: var(--red); color: var(--red); }
+.gb-m:hover { background: var(--red-bg); }
+
+/* ═══════════════════════════════════════════
+   CHEATSHEET SCREEN
+═══════════════════════════════════════════ */
+.cs-wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.cs-header {
+  grid-column: 1 / -1;
+  border-bottom: 2px solid var(--ink); padding-bottom: 1rem;
+  margin-bottom: .5rem;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.cs-title { font-family: var(--serif); font-size: 26px; font-weight: 700; }
+.cs-sub { font-size: 12px; color: var(--ink3); }
+
+.cs-card {
+  background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 8px; overflow: hidden;
+}
+.cs-card-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-bottom: 1px solid var(--rule);
+}
+.cs-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cs-card-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+.cs-card-body { padding: 12px 14px; }
+.cs-formula {
+  font-family: var(--mono); font-size: 11.5px; color: var(--navy);
+  line-height: 1.9; white-space: pre-wrap;
+  border-left: 2px solid var(--navy-mid); padding-left: 8px;
+  margin-bottom: 8px;
+}
+.cs-row {
+  display: flex; gap: 8px; font-size: 12px;
+  padding: 4px 0; border-bottom: 1px solid var(--rule);
+}
+.cs-row:last-child { border-bottom: none; }
+.cs-key { color: var(--ink3); min-width: 160px; flex-shrink: 0; font-size: 11px; font-family: var(--mono); }
+.cs-val { color: var(--ink); flex: 1; }
+.cs-note { font-size: 11px; color: var(--ink3); font-style: italic; margin-top: 4px; line-height: 1.5; }
+.cs-alert {
+  font-size: 11px; padding: 6px 10px; border-radius: 4px;
+  margin: 6px 0; border: 1px solid;
+}
+.ca-r { color: var(--red);   border-color: rgba(192,57,43,.25); background: var(--red-bg); }
+.ca-g { color: var(--green); border-color: rgba(42,92,69,.25);  background: var(--green-bg); }
+.ca-b { color: var(--navy);  border-color: rgba(29,52,97,.25);  background: var(--navy-bg); }
+.full-col { grid-column: 1 / -1; }
+
+/* ── PROGRESS SCREEN ── */
+.prog-wrap { max-width: 560px; margin: 3rem auto; padding: 0 2rem; }
+.prog-card {
+  background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 10px; overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+.prog-head {
+  padding: 1.5rem 2rem 1.25rem;
+  background: var(--rust-bg); border-bottom: 1px solid var(--rule);
+}
+.prog-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--rust); margin-bottom: 4px; }
+.prog-title { font-family: var(--serif); font-size: 22px; font-weight: 700; }
+.prog-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--rule); }
+.ps { padding: 1.25rem; text-align: center; border-right: 1px solid var(--rule); }
+.ps:last-child { border-right: none; }
+.ps-val { font-family: var(--mono); font-size: 28px; font-weight: 600; margin-bottom: 3px; }
+.ps-lbl { font-size: 10px; color: var(--ink4); text-transform: uppercase; letter-spacing: .06em; }
+.prog-list { padding: 1.25rem 1.75rem; }
+.pl-title { font-family: var(--serif); font-size: 13px; font-weight: 600; margin-bottom: .75rem; }
+.pl-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 0; border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+}
+.pl-item:last-child { border-bottom: none; }
+.pl-num { font-family: var(--mono); font-size: 10px; color: var(--ink4); min-width: 28px; }
+.pl-text { flex: 1; color: var(--ink2); }
+.pl-chip { font-family: var(--mono); font-size: 9px; padding: 1px 7px; border-radius: 8px; border: 1px solid; flex-shrink: 0; }
+.prog-actions { display: flex; gap: 8px; padding: 1.25rem 1.75rem 1.75rem; }
+.btn {
+  padding: 8px 18px; border-radius: 7px; border: 1px solid var(--rule2);
+  background: transparent; font-family: var(--sans); font-size: 13px;
+  font-weight: 500; cursor: pointer; transition: all .13s; color: var(--ink2);
+}
+.btn:hover { background: var(--rule); }
+.btn-primary { background: var(--rust); border-color: var(--rust); color: #fff; flex: 1; }
+.btn-primary:hover { background: #a04228; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--rule2); border-radius: 2px; }
+
+@media(max-width:700px) {
+  .cs-wrap { grid-template-columns: 1fr; }
+  .cs-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .exam-meta { flex-wrap: wrap; gap: .5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOPNAV ── -->
+<nav class="topnav">
+  <span class="topnav-logo">FINN 6216</span>
+  <div class="tab-btns">
+    <button class="tab-btn active" onclick="showTab('exam')">📋 Practice Exam</button>
+    <button class="tab-btn" onclick="showTab('cheat')">📐 Cheat Sheet</button>
+    <button class="tab-btn" onclick="showTab('prog')">📊 Progress</button>
+  </div>
+  <div class="score-bar">
+    <span class="sc sc-g" id="sc-g">0 ✓</span>
+    <span class="sc sc-p" id="sc-p">0 ~</span>
+    <span class="sc sc-m" id="sc-m">0 ✗</span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     EXAM SCREEN
+══════════════════════════════════════════ -->
+<div class="screen active" id="screen-exam">
+<div class="exam-wrap">
+
+  <div class="exam-header">
+    <div class="exam-eyebrow">FINN 6216 · Spring 2026 · Quantitative Risk Management</div>
+    <div class="exam-title">Practice Midterm Examination</div>
+    <div class="exam-meta">
+      <span>⏱ 90 minutes</span>
+      <span>📊 8 questions · 100 points</span>
+      <span>📋 Open formula sheet</span>
+      <span>🎯 Difficulty: mixed</span>
+    </div>
+  </div>
+
+  <div class="instruction-box">
+    <strong>Instructions:</strong> Answer all questions. Show all working for full credit. The formula sheet is available on the Cheat Sheet tab. Each question has multiple sub-parts — read carefully before starting. Click <em>Show Formula Hint</em> to see which formulas from the official sheet apply, then <em>Reveal Solution</em> after attempting. Self-grade using the buttons.
+  </div>
+
+  <div id="q-list"></div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHEATSHEET SCREEN
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-cheat">
+<div class="cs-wrap">
+
+  <div class="cs-header">
+    <div>
+      <div class="cs-title">FINN 6216 — Official Formula Cheat Sheet</div>
+      <div class="cs-sub">All formulas provided in the exam · Spring 2026 · Open book</div>
+    </div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--ink4)">7 sections · 100% exam coverage</div>
+  </div>
+
+  <!-- VaR & ES -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#3A8EBA"></div>
+      <span class="cs-card-title">Value at Risk &amp; Expected Shortfall</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">P(Lh > VaRα,h) = 1 − α
+
+VaRα,h = V(zα·σh − μh)
+       ≈ zα·V·σh         (μh ≈ 0)
+
+ESα,h = E[Lh | Lh > VaRα,h]
+      = V·[φ(zα)/(1−α)·σh − μh]</div>
+      <div class="cs-row"><span class="cs-key">z₀.₉₅</span><span class="cs-val">1.645</span></div>
+      <div class="cs-row"><span class="cs-key">z₀.₉₉</span><span class="cs-val">2.326</span></div>
+      <div class="cs-row"><span class="cs-key">φ(1.645)</span><span class="cs-val">0.1031  →  ES/σ at 95% = 2.063</span></div>
+      <div class="cs-row"><span class="cs-key">φ(2.326)</span><span class="cs-val">0.0267  →  ES/σ at 99% = 2.670</span></div>
+      <div class="cs-alert ca-r">VaR says nothing about severity beyond the threshold. ES does.</div>
+      <div class="cs-alert ca-g">ES is always subadditive. VaR is NOT in general.</div>
+    </div>
+  </div>
+
+  <!-- √-time & Portfolio VaR -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#27AE60"></div>
+      <span class="cs-card-title">Portfolio VaR &amp; Scaling</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">√-time:  σh = σday · √h
+         VaRh = √h · VaR1   (i.i.d. only)
+
+Two-asset:
+  σ²p = σ²1 + σ²2 + 2ρ·σ1·σ2
+  (σi = dollar vols = Vi × σi%)
+
+Matrix:  σ²p = w⊤Σw
+
+VaRα,h = zα · σp · √h
+
+Div. benefit = VaR(ρ=1) − VaR(actual)
+  At ρ=1:  σp = σ1 + σ2</div>
+      <div class="cs-alert ca-b">Autocorrelation ρ in daily P&L:
+Var(ΣΔPi) = σ²[N+2(N-1)ρ+2(N-2)ρ²+...+2ρᴺ⁻¹]</div>
+    </div>
+  </div>
+
+  <!-- Fixed Income -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#16A085"></div>
+      <span class="cs-card-title">Fixed Income Risk</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">ΔP/P ≈ −Dmod·Δy + ½·Cx·(Δy)²
+
+Dmod = Dmac/(1+y)
+Zero-coupon:  Dmod ≈ T/(1+y)
+
+σ$P = Dmod·P·σy         (dollar vol)
+VaRα,h = zα·(Dmod·P·σy)·√h
+
+DV01 ≈ Dmod·P × 10⁻⁴
+KR01k = Pshifted,k − P
+KRDk  = KR01k × 10,000 / P</div>
+      <div class="cs-note">Cx &gt; 0: prices rise more (fall less) than duration predicts. Higher convexity = beneficial.</div>
+    </div>
+  </div>
+
+  <!-- Delta-Gamma & BSM -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#C84B31"></div>
+      <span class="cs-card-title">Options: Delta-Gamma &amp; Black-Scholes</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">ΔV ≈ Δ·ΔS + ½·Γ·(ΔS)²
+σV ≈ |Δ|·σS    (delta-normal)
+
+c = S·N(d1) − K·e⁻ʳᵀ·N(d2)
+p = K·e⁻ʳᵀ·N(−d2) − S·N(−d1)
+
+d1 = [ln(S/K)+(r+σ²/2)T] / (σ√T)
+d2 = d1 − σ√T
+
+Δcall=N(d1)   Δput=N(d1)−1
+Γ = N'(d1)/(S·σ·√T) ≥ 0
+Vega = S·√T·N'(d1)</div>
+      <div class="cs-alert ca-r">Short-Γ: large ΔS in either direction → losses. Delta-only understates VaR.</div>
+      <div class="cs-note">Option price depends on σ not μ — Girsanov replaces μ with r in risk-neutral measure.</div>
+    </div>
+  </div>
+
+  <!-- EWMA & GARCH -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#8E44AD"></div>
+      <span class="cs-card-title">Volatility Models: EWMA &amp; GARCH(1,1)</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">EWMA:  σ²n = λ·σ²n-1 + (1−λ)·u²n-1
+  → martingale, NO mean-reversion
+  → E[σ²n] = σ²n-1  (unbiased)
+
+GARCH(1,1):
+  σ²t+1 = ω + α·u²t + β·σ²t
+  VL = ω/(1−α−β)       [long-run var]
+  V(h) = VL+(α+β)ʰ·(σ²t−VL) [h-step forecast]</div>
+      <div class="cs-row"><span class="cs-key">Persistence</span><span class="cs-val">α + β  (near 1 = slow reversion)</span></div>
+      <div class="cs-row"><span class="cs-key">IGARCH</span><span class="cs-val">α+β=1 → VL=∞, no reversion</span></div>
+      <div class="cs-note">EWMA is special case of IGARCH. GARCH reverts to VL at rate (α+β)ʰ.</div>
+    </div>
+  </div>
+
+  <!-- APT -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#E8A838"></div>
+      <span class="cs-card-title">Factor Models &amp; APT</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">R = A + BF + ε
+
+E[Ri] = λ0 + Σk bik·λk
+
+αi = E[Ri]_market − E[Ri]_APT
+
+Var(Ri) = b⊤i·Var(F)·bi + Var(εi)
+           [systematic]  [idiosyncratic]
+
+One-factor (Sherman-Morrison):
+  Σ = aaᵀ+I  →  Σ⁻¹ = I−aaᵀ/(1+aᵀa)</div>
+      <div class="cs-alert ca-g">Idiosyncratic risk diversifies away. Only systematic (factor) risk is priced.</div>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#D35400"></div>
+      <span class="cs-card-title">Statistical Concepts</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">Skew(X) = E[(X−μ)³/σ³]
+Kurt(X) = E[(X−μ)⁴/σ⁴]  (normal=3)
+
+ρXY = Cov(X,Y)/(σX·σY)
+ρ=0 ≠ independence  (except bivariate normal)
+
+Stein's Lemma (X,Y jointly normal):
+  Cov(X,h(Y)) = E[h'(Y)]·Cov(X,Y)
+  → Cov(X,(Y−K)⁺) = [1−N(K/σY)]·ρσXσY</div>
+      <div class="cs-alert ca-r">Negative skewness → fat left tail → normal VaR understates true risk.</div>
+    </div>
+  </div>
+
+  <!-- Subadditivity -->
+  <div class="cs-card">
+    <div class="cs-card-head">
+      <div class="cs-dot" style="background:#1d3461"></div>
+      <span class="cs-card-title">Subadditivity &amp; Coherent Risk Measures</span>
+    </div>
+    <div class="cs-card-body">
+      <div class="cs-formula">Subadditivity: ρ(A+B) ≤ ρ(A)+ρ(B)
+
+VaR: NOT always subadditive
+ES:  ALWAYS subadditive (coherent)
+
+Proof under joint normality:
+  Need σp ≤ σ1+σ2
+  ⟺ ρ ≤ 1  ✓ (always)
+
+Annualization:
+  σday = σann/√252
+  σ$P = Dmod·P·σy</div>
+      <div class="cs-row"><span class="cs-key">Non-normal VaR</span><span class="cs-val">Find F(r*)=1−α, VaR=|r*|×V</span></div>
+      <div class="cs-row"><span class="cs-key">Non-normal ES</span><span class="cs-val">−(1/P(tail))×∫r·f(r)dr</span></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PROGRESS SCREEN
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-prog">
+<div class="prog-wrap">
+  <div class="prog-card">
+    <div class="prog-head">
+      <div class="prog-eyebrow">FINN 6216 · Practice Exam</div>
+      <div class="prog-title">Your Progress</div>
+    </div>
+    <div class="prog-stats">
+      <div class="ps"><div class="ps-val" id="pg-g" style="color:var(--green)">0</div><div class="ps-lbl">Got it</div></div>
+      <div class="ps"><div class="ps-val" id="pg-p" style="color:var(--gold)">0</div><div class="ps-lbl">Partial</div></div>
+      <div class="ps"><div class="ps-val" id="pg-m" style="color:var(--red)">0</div><div class="ps-lbl">Missed</div></div>
+    </div>
+    <div class="prog-list">
+      <div class="pl-title">Question breakdown</div>
+      <div id="prog-list"></div>
+    </div>
+    <div class="prog-actions">
+      <button class="btn" onclick="showTab('exam')">← Back to exam</button>
+      <button class="btn btn-primary" onclick="resetAll()">Reset all grades</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// 8 COMPREHENSIVE EXAM QUESTIONS
+// ════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    id: 1,
+    title: "VaR Interpretation, Computation & Expected Shortfall",
+    pts: 14,
+    diff: "Medium",
+    topics: ["VaR fundamentals", "Normal VaR", "ES", "√-time scaling"],
+    hint: {
+      formulas: `P(Lh > VaRα,h) = 1 − α
+VaRα,h = zα · V · σday · √h   (μ ≈ 0)
+ESα,h  = V · φ(zα)/(1−α) · σh
+z0.95 = 1.645   z0.99 = 2.326
+φ(z0.95)/0.05 = 2.063   φ(z0.99)/0.01 = 2.670`,
+      note: "Three-step process: identify z, plug into formula, scale by √h. ES is always larger than VaR under normality."
+    },
+    parts: [
+      { label: "(a)", pts: 3, text: "A fund manager states that the fund's 1-month 99% VaR is 6% of the portfolio. You have invested $100,000. Interpret this statement precisely. What does it NOT tell you about your potential losses?" },
+      { label: "(b)", pts: 5, text: "A portfolio has current value V = $500,000, daily return volatility σ = 1.8%, and zero mean. Compute: (i) the 1-day 95% VaR, and (ii) the 10-day 99% VaR." },
+      { label: "(c)", pts: 3, text: "Using the same portfolio in (b), compute the 1-day 95% Expected Shortfall (ES) under the normal distribution. Show your working." },
+      { label: "(d)", pts: 3, text: "Explain why the square-root-of-time scaling rule (VaRh = √h · VaR₁) may fail in practice. Name two conditions under which it is exact." }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">Interpretation:</span> There is a 1% probability that your $100,000 investment loses more than $6,000 in any given month. Equivalently, in 99 out of 100 months, the loss will be less than $6,000.<br><br>
+<span class="k">What it does NOT tell you:</span> VaR is a quantile — it says nothing about the magnitude of losses when they do exceed $6,000. The worst-case loss in the bad 1% of months could be $7,000 or $700,000; VaR is completely silent on this. This is the primary motivation for Expected Shortfall, which averages losses in the tail.`
+      },
+      {
+        label: "(b)",
+        body: `<span class="k">(i) 1-day 95% VaR:</span>
+<span class="fline">VaR = z0.95 × V × σday = 1.645 × 500,000 × 0.018 = $14,805</span>
+<span class="k">(ii) 10-day 99% VaR:</span>
+<span class="fline">σ₁₀ = 0.018 × √10 ≈ 0.05692
+VaR = 2.326 × 500,000 × 0.05692 ≈ $66,195</span>`
+      },
+      {
+        label: "(c)",
+        body: `<span class="k">1-day 95% ES under normality:</span>
+<span class="fline">ES = V × [φ(z0.95)/(1−0.95)] × σday
+   = 500,000 × 2.063 × 0.018
+   = 500,000 × 0.03713
+   ≈ $18,567</span>
+ES = $18,567 &gt; VaR = $14,805 ✓ (ES is always larger than VaR)`
+      },
+      {
+        label: "(d)",
+        body: `The √-time rule fails when:<br>
+• Returns exhibit <span class="k">autocorrelation</span> (positive serial correlation amplifies multi-day variance; negative reduces it)<br>
+• Volatility is <span class="k">time-varying</span> (GARCH effects mean daily variance is not constant)<br>
+• Returns have <span class="k">fat tails</span> — the normal approximation breaks down<br>
+• The mean is <span class="k">non-negligible</span> relative to volatility<br><br>
+<span class="k">Exact conditions:</span> Returns are (1) i.i.d. and (2) normally distributed with zero mean.
+<div class="note">In GARCH environments, the correct multi-day VaR sums daily variance forecasts V(h) from the mean-reversion formula rather than using the √N scaling.</div>`
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Portfolio VaR, Diversification & Subadditivity",
+    pts: 18,
+    diff: "Hard",
+    topics: ["Portfolio VaR", "Diversification benefit", "Discrete distributions", "Subadditivity proof"],
+    hint: {
+      formulas: `σ²p = σ²1 + σ²2 + 2ρ·σ1·σ2   (dollar vols)
+VaRα,h = zα · σp · √h
+Div. benefit = VaR(ρ=1) − VaR(actual)
+
+Subadditivity proof (normal):
+  Need σp ≤ σ1+σ2  ⟺  ρ ≤ 1  ✓`,
+      note: "Convert % vols to dollar vols first. For subadditivity: square both sides of σp ≤ σ1+σ2 — it reduces to ρ ≤ 1."
+    },
+    parts: [
+      { label: "(a)", pts: 6, text: "A bank holds $200,000 in Asset A (daily vol σA = 1.5%) and $120,000 in Asset B (daily vol σB = 1.0%). The correlation between daily returns is ρ = 0.4. Compute: (i) the 1-day dollar standard deviation of the portfolio, (ii) the 5-day 99% VaR, and (iii) the 5-day 99% VaR assuming ρ = 1. Calculate the dollar diversification benefit." },
+      { label: "(b)", pts: 4, text: "Two zero-coupon bonds, each worth $100. Each independently defaults with probability 4%. If default: value → $0. If no default: value → $106. Compute the 1-year 95% VaR for (i) a single bond and (ii) a portfolio holding both bonds." },
+      { label: "(c)", pts: 4, text: "Based on part (b), does diversification reduce VaR at the 95% confidence level? Explain the economic intuition for why this result is counter-intuitive." },
+      { label: "(d)", pts: 4, text: "Prove that VaR(L₁ + L₂; α) ≤ VaR(L₁; α) + VaR(L₂; α) when L₁ and L₂ are jointly normally distributed. What does this tell us about when VaR is subadditive?" }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">Dollar volatilities:</span>
+<span class="fline">σ$A = 200,000 × 0.015 = $3,000
+σ$B = 120,000 × 0.010 = $1,200</span>
+<span class="k">(i) 1-day portfolio dollar standard deviation:</span>
+<span class="fline">σ²p = 3000² + 1200² + 2(0.4)(3000)(1200)
+    = 9,000,000 + 1,440,000 + 2,880,000 = 13,320,000
+σp  = √13,320,000 ≈ $3,649.7</span>
+<span class="k">(ii) 5-day 99% VaR:</span>
+<span class="fline">VaR = 2.326 × 3,649.7 × √5 ≈ $18,978</span>
+<span class="k">(iii) ρ = 1:</span>
+<span class="fline">σp(ρ=1) = 3,000 + 1,200 = $4,200
+VaR(ρ=1) = 2.326 × 4,200 × √5 ≈ $21,826
+Diversification benefit = $21,826 − $18,978 = $2,848</span>`
+      },
+      {
+        label: "(b)",
+        body: `<span class="k">(i) Single bond loss distribution:</span>
+<span class="fline">L = −$6 with prob 0.96  (no default, gain $6)
+L = $100 with prob 0.04  (default, lose $100)
+
+P(L > 0) = 4% < 5%  →  95th percentile is no-default scenario
+VaR_single = −$6</span>
+<span class="k">(ii) Portfolio (two bonds) loss distribution:</span>
+<span class="fline">No defaults:   prob 0.9216 → L = −$12  (both gain)
+One default:   prob 0.0768 → L = $94
+Both default:  prob 0.0016 → L = $200
+
+P(L > 0) = 7.84% > 5%
+→ 95th percentile is the one-default scenario
+VaR_portfolio = $94</span>`
+      },
+      {
+        label: "(c)",
+        body: `<span class="k">No — diversification INCREASES VaR</span> at the 95% level, from −$6 to $94.<br><br>
+<span class="k">Economic intuition:</span> For a single bond, the 4% default probability falls inside the 5% tail — so VaR is determined by the favorable no-default scenario. The bond appears "safe" under VaR.<br><br>
+When holding both bonds, the probability of at least one default is 1 − 0.96² = 7.84%, which exceeds 5%. This event is now captured inside the 95% confidence region, causing VaR to jump dramatically to $94.<br><br>
+<div class="warn">This example illustrates that VaR is NOT subadditive for discrete/non-normal distributions. VaR(A+B) = $94 &gt; VaR(A)+VaR(B) = −$12. This is why regulators prefer Expected Shortfall, which is always subadditive.</div>`
+      },
+      {
+        label: "(d)",
+        body: `<span class="k">Proof:</span>
+Since L₁, L₂ are jointly normal, L = L₁ + L₂ is also normal:
+<span class="fline">L ~ N(μ₁+μ₂,  σ₁²+σ₂²+2ρσ₁σ₂)
+VaR(L)  = μ₁+μ₂ + zα·σp        where σp = √(σ₁²+σ₂²+2ρσ₁σ₂)
+VaR(L₁)+VaR(L₂) = μ₁+μ₂ + zα·(σ₁+σ₂)</span>
+Need to show σp ≤ σ₁ + σ₂:
+<span class="fline">σp ≤ σ₁+σ₂
+⟺ σ₁²+σ₂²+2ρσ₁σ₂ ≤ (σ₁+σ₂)²  [square both sides]
+⟺ σ₁²+σ₂²+2ρσ₁σ₂ ≤ σ₁²+σ₂²+2σ₁σ₂
+⟺ ρ ≤ 1  ✓  (always true by definition of correlation)
+∴ VaR(L;α) ≤ VaR(L₁;α) + VaR(L₂;α)  □</span>
+<div class="note">Conclusion: VaR is subadditive when losses are jointly normally distributed. The failure in part (c) arises precisely because the bond default distribution is discrete and non-normal.</div>`
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "Fixed Income Risk: Duration, Convexity & VaR",
+    pts: 12,
+    diff: "Medium",
+    topics: ["Modified duration", "Convexity", "Dollar vol", "Key-rate duration"],
+    hint: {
+      formulas: `ΔP/P ≈ −Dmod·Δy + ½·Cx·(Δy)²
+σ$P = Dmod·P·σy
+VaRα,h = zα·(Dmod·P·σy)·√h
+KR01k = Pshifted,k − P
+KRDk  = KR01k × 10,000 / P
+Zero-coupon: Dmod ≈ T/(1+y)`,
+      note: "Convexity always helps — prices rise more than duration predicts when yields fall. The 3-step VaR flow: dollar vol = Dmod × P × σy, then z × σ$ × √h."
+    },
+    parts: [
+      { label: "(a)", pts: 5, text: "A fixed-income portfolio has market value P = $8,000,000, modified duration Dmod = 6.5, and daily yield volatility σy = 0.10%. (i) Compute the daily dollar volatility. (ii) Compute the 1-day 99% VaR. (iii) Compute the 10-day 95% VaR." },
+      { label: "(b)", pts: 4, text: "A 10-year zero-coupon bond is priced at $61.39. After a 1 basis-point shift in each key rate, new prices are: 2yr → $61.38, 5yr → $61.34, 10yr → $61.29. (i) Compute KR01 and KRD for each maturity. (ii) Why is the bond most sensitive to the 10-year key rate?" },
+      { label: "(c)", pts: 3, text: "Convexity Cx = 120 for a bond priced at $100. The modified duration is Dmod = 7. If yields rise by 50 basis points (Δy = 0.005), estimate the percentage price change using the full duration-convexity formula. Compare to the duration-only approximation and explain the difference." }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">(i) Daily dollar volatility:</span>
+<span class="fline">σ$P = Dmod × P × σy = 6.5 × 8,000,000 × 0.001 = $52,000</span>
+<span class="k">(ii) 1-day 99% VaR:</span>
+<span class="fline">VaR = 2.326 × 52,000 ≈ $120,952</span>
+<span class="k">(iii) 10-day 95% VaR:</span>
+<span class="fline">VaR = 1.645 × 52,000 × √10 ≈ $270,659</span>`
+      },
+      {
+        label: "(b)",
+        body: `<span class="k">(i) KR01 and KRD:</span>
+<span class="fline">KR01₂  = 61.38 − 61.39 = −$0.01   KRD₂  = (−0.01×10,000)/61.39 ≈ −1.63
+KR01₅  = 61.34 − 61.39 = −$0.05   KRD₅  = (−0.05×10,000)/61.39 ≈ −8.14
+KR01₁₀ = 61.29 − 61.39 = −$0.10   KRD₁₀ = (−0.10×10,000)/61.39 ≈ −16.29</span>
+<span class="k">(ii) Economic interpretation:</span> A zero-coupon bond pays its <em>entire</em> cash flow at maturity — year 10. Its present value depends exclusively on the 10-year discount rate. Shifts in the 2yr or 5yr key rates affect only the interpolated portion of the yield curve used to discount the 10yr payment — a second-order effect. Hence |KRD₁₀| &gg; |KRD₅| &gg; |KRD₂|.`
+      },
+      {
+        label: "(c)",
+        body: `<span class="k">Full duration-convexity approximation:</span>
+<span class="fline">ΔP/P ≈ −Dmod·Δy + ½·Cx·(Δy)²
+     = −7 × 0.005 + ½ × 120 × (0.005)²
+     = −0.0350 + ½ × 120 × 0.000025
+     = −0.0350 + 0.0015
+     = −0.0335  →  −3.35%</span>
+<span class="k">Duration-only approximation:</span>
+<span class="fline">ΔP/P ≈ −7 × 0.005 = −0.0350  →  −3.50%</span>
+<div class="note">The convexity correction adds +0.15 percentage points. Since Cx &gt; 0, yields rising 50bp causes the bond to fall LESS than duration alone predicts. The difference is the convexity benefit — it grows with (Δy)², so it matters more for large yield moves.</div>`
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "Options: Greeks, Delta-Gamma VaR & Black-Scholes",
+    pts: 14,
+    diff: "Medium",
+    topics: ["Delta", "Gamma", "Delta-gamma P&L", "BSM", "Implied vol"],
+    hint: {
+      formulas: `ΔV ≈ Δ·ΔS + ½·Γ·(ΔS)²
+Δcall = N(d1)     Δput = N(d1)−1
+Γ = N'(d1)/(S·σ·√T)  ≥ 0
+
+d1 = [ln(S/K)+(r+σ²/2)T]/(σ√T)
+d2 = d1 − σ√T
+
+Delta-normal VaR:
+  σV ≈ |Δ|·σS
+  VaR = zα·|Δ·S|·σ·√h`,
+      note: "For delta-gamma P&L, compute each term separately. For delta-normal VaR, use σV = |Δ|×σS as the position's effective volatility."
+    },
+    parts: [
+      { label: "(a)", pts: 3, text: "Define delta (Δ) and gamma (Γ) for a call option. Why is gamma always non-negative for long vanilla options? Under what three conditions is the delta approximation most likely to fail?" },
+      { label: "(b)", pts: 4, text: "An option on a stock has: S = $80, Δ = 0.65, Γ = 0.03. The stock price moves from $80 to $83 overnight. (i) Estimate the change in option value using the delta-gamma approximation. (ii) What would the delta-only estimate give? (iii) What does the difference represent?" },
+      { label: "(c)", pts: 4, text: "A bank holds a call option (Δ = 0.6) on 1,000 shares of a stock currently priced at $50. Daily stock return volatility is 25% per annum. Using the delta-normal (linear) model, compute the 10-day 99% VaR of this option position." },
+      { label: "(d)", pts: 3, text: "In the Black-Scholes model, why does the option price depend on σ (volatility) but NOT on μ (the expected return of the stock)? Use the risk-neutral pricing argument in your answer." }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">Delta</span> Δ = ∂V/∂S — the first-order sensitivity of option value to a $1 change in the underlying stock price. For a call: Δ ∈ (0,1). For a put: Δ ∈ (−1,0).<br><br>
+<span class="k">Gamma</span> Γ = ∂²V/∂S² — the rate of change of delta (curvature of the V–S curve). Gamma is always non-negative for long vanilla options because the option payoff is convex: buying a call or put gives you a floor on losses with unlimited upside, creating an upward-bowing value curve.<br><br>
+<span class="k">Delta approximation fails most severely when:</span><br>
+1. The underlying price moves significantly (large |ΔS|) — curvature term becomes material<br>
+2. The option is near-the-money (ATM) — gamma is at its maximum<br>
+3. The option is near expiration — gamma spikes dramatically`
+      },
+      {
+        label: "(b)",
+        body: `ΔS = $83 − $80 = $3
+<span class="k">(i) Delta-gamma approximation:</span>
+<span class="fline">ΔV ≈ Δ·ΔS + ½·Γ·(ΔS)²
+    = 0.65 × 3 + ½ × 0.03 × 9
+    = 1.95 + 0.135
+    = $2.085</span>
+<span class="k">(ii) Delta-only estimate:</span>
+<span class="fline">ΔV ≈ 0.65 × 3 = $1.95</span>
+<span class="k">(iii) Difference = $0.135</span> — this represents the convexity gain from gamma. The stock rose $3, and because the option is long gamma (Γ = 0.03 &gt; 0), the option value rose faster than the linear prediction. The gamma term captures how delta itself increased as the stock rose.`
+      },
+      {
+        label: "(c)",
+        body: `<span class="k">Step 1 — Convert annual vol to daily:</span>
+<span class="fline">σday = 25%/√252 ≈ 1.575%</span>
+<span class="k">Step 2 — Dollar delta (exposure):</span>
+<span class="fline">Δ$ = Δ × S × number of shares = 0.6 × $50 × 1,000 = $30,000</span>
+<span class="k">Step 3 — Daily dollar volatility of position:</span>
+<span class="fline">σ$V = |Δ$| × σday = 30,000 × 0.01575 = $472.50</span>
+<span class="k">Step 4 — 10-day 99% VaR:</span>
+<span class="fline">VaR = 2.326 × 472.50 × √10 ≈ $3,479</span>
+<div class="warn">This delta-normal VaR ignores the gamma term. For an ATM option the quadratic term can be material, so this is only an approximation — the true VaR from a delta-gamma model would be larger for short-gamma positions.</div>`
+      },
+      {
+        label: "(d)",
+        body: `<span class="k">Under the physical measure:</span> dS = μS dt + σS dW. The drift μ reflects actual investor expectations.<br><br>
+<span class="k">Risk-neutral measure Q (Girsanov's theorem):</span> We change measure so all assets grow at the risk-free rate r:
+<span class="fline">dS = rS dt + σS dW^Q</span>
+The drift changes from μ to r because a delta-hedged option portfolio is locally risk-free — by no-arbitrage, it must earn exactly r. The trend is completely neutralized by the hedge.<br><br>
+<span class="k">The option price:</span> C = e^{−rT} E^Q[max(S_T − K, 0)] = S·N(d₁) − K·e^{−rT}·N(d₂), where d₁ and d₂ contain σ but not μ.<br><br>
+<div class="note">Intuition: μ governs how fast the stock trends. A delta hedge eliminates exposure to the trend entirely. What remains is only the SIZE of fluctuations — σ — which is unchanged by the measure change and therefore appears in the pricing formula.</div>`
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "GARCH(1,1) Volatility Forecasting & EWMA",
+    pts: 14,
+    diff: "Hard",
+    topics: ["GARCH(1,1)", "EWMA", "Long-run variance", "h-step forecasts", "Persistence"],
+    hint: {
+      formulas: `EWMA:  σ²n = λ·σ²n-1 + (1−λ)·u²n-1
+  → E[σ²n] = σ²n-1  (martingale, no mean-reversion)
+
+GARCH(1,1):
+  σ²t+1 = ω + α·u²t + β·σ²t
+  VL = ω/(1−α−β)
+  V(h) = VL + (α+β)^h·(σ²t − VL)`,
+      note: "For the EWMA proof: take expectations of both sides and use E[u²n-1|Fn-2]=σ²n-1. For GARCH forecasting: compute deviation from VL, multiply by (α+β)^h."
+    },
+    parts: [
+      { label: "(a)", pts: 5, text: "A GARCH(1,1) model is estimated with ω = 0.000003, α = 0.08, β = 0.90. Current daily volatility σt = 1.2%, and today's return innovation ut = 2.0%. (i) Compute the long-run (unconditional) variance VL and the corresponding long-run volatility. (ii) Compute the next-day variance forecast σ²t+1. (iii) Compute the 5-day ahead expected variance V(5) using the mean-reversion formula." },
+      { label: "(b)", pts: 4, text: "Show that the EWMA variance estimate σ²n = λσ²n-1 + (1−λ)u²n-1 is an unbiased predictor of σ²n, i.e., prove that E[σ²n] = σ²n-1. State precisely what mathematical facts about conditional expectations you use." },
+      { label: "(c)", pts: 3, text: "When α + β is close to 1 in a GARCH(1,1) model, describe three economic implications for volatility forecasting." },
+      { label: "(d)", pts: 2, text: "Using the GARCH model from part (a), compute the 1-day 99% VaR for a $1,000,000 position using the next-day variance forecast σ²t+1 from part (a)(ii)." }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">(i) Long-run variance:</span>
+<span class="fline">VL = ω/(1−α−β) = 0.000003/(1−0.08−0.90) = 0.000003/0.02 = 0.00015
+σLR = √0.00015 ≈ 1.225%  (current σt = 1.2% ≈ at long-run level)</span>
+<span class="k">(ii) Next-day variance forecast:</span>
+<span class="fline">σ²t+1 = ω + α·u²t + β·σ²t
+       = 0.000003 + 0.08×(0.02)² + 0.90×(0.012)²
+       = 0.000003 + 0.08×0.0004 + 0.90×0.000144
+       = 0.000003 + 0.000032 + 0.0001296
+       = 0.0001646  →  σt+1 ≈ 1.283%</span>
+The shock (2.0%) exceeded σt (1.2%), pushing next-day vol above long-run level.<br>
+<span class="k">(iii) V(5) — 5-day ahead forecast:</span>
+<span class="fline">α+β = 0.98
+σ²t − VL = 0.000144 − 0.00015 = −0.000006   [current vol slightly below VL]
+V(5) = 0.00015 + (0.98)⁵×(−0.000006)
+     = 0.00015 + 0.904×(−0.000006)
+     = 0.00015 − 0.0000054
+     = 0.0001446  →  √V(5) ≈ 1.202%</span>`
+      },
+      {
+        label: "(b)",
+        body: `<span class="k">Proof:</span>
+<span class="fline">E[σ²n] = E[λ·σ²n-1 + (1−λ)·u²n-1]
+       = λ·E[σ²n-1] + (1−λ)·E[u²n-1]</span>
+<span class="k">Apply two facts:</span><br>
+1. σ²n-1 is <strong>F_{n-2}-measurable</strong> (it is known at time n-2), so E[σ²n-1 | F_{n-2}] = σ²n-1 and therefore E[σ²n-1] = σ²n-1.<br>
+2. By definition of the conditional variance process: E[u²n-1 | F_{n-2}] = σ²n-1 (the variance of the innovation equals the conditional variance).<br><br>
+Substituting:
+<span class="fline">E[σ²n] = λ·σ²n-1 + (1−λ)·σ²n-1 = (λ+1−λ)·σ²n-1 = σ²n-1  □</span>
+<div class="note">This shows σ²n-1 is an unbiased forecast of σ²n. The EWMA variance process is a martingale — it has no tendency to revert to any long-run level. Compare to GARCH, which has well-defined VL and mean-reverts at rate (α+β)^h.</div>`
+      },
+      {
+        label: "(c)",
+        body: `When α + β ≈ 1, three economic implications:<br><br>
+1. <span class="k">High persistence:</span> Volatility shocks decay extremely slowly — (α+β)^h remains close to 1 for many periods. A market shock today continues affecting volatility forecasts weeks or even months ahead.<br><br>
+2. <span class="k">Flat term structure of volatility:</span> The h-day-ahead forecast V(h) barely converges to VL. Near-term and long-term volatility forecasts are nearly identical — there is little "reversion to normal" visible in the forecast curve.<br><br>
+3. <span class="k">Long memory:</span> In the limiting case IGARCH (α+β = 1), the unconditional variance VL = ω/(1−α−β) is undefined (infinite). The process has no stationary distribution and no mean-reversion whatsoever.`
+      },
+      {
+        label: "(d)",
+        body: `<span class="k">Using σ²t+1 = 0.0001646 from part (a)(ii):</span>
+<span class="fline">σt+1 = √0.0001646 ≈ 1.283%
+
+VaR(1-day, 99%) = 2.326 × 1,000,000 × 0.01283
+                ≈ $29,836</span>
+<div class="note">Using the GARCH next-day forecast rather than the current daily vol (1.2%) gives a higher VaR: 2.326 × 1M × 0.012 = $27,912. The additional $1,924 reflects the elevated volatility forecast from today's large shock.</div>`
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: "VaR from Non-Normal Distributions & the Volatility Smile",
+    pts: 14,
+    diff: "Hard",
+    topics: ["Non-normal VaR", "Direct integration", "Expected Shortfall", "Skewness", "Implied volatility"],
+    hint: {
+      formulas: `CDF approach: set F(r*) = 1−α, then VaR = |r*|×V
+ES = −(1/P(tail)) × ∫ r·f(r) dr  [over tail]
+
+Normal ES/σ at 95%: φ(z0.95)/0.05 = 2.063
+Skew(X) = E[(X−μ)³/σ³]
+
+Implied vol σ̂: BS(S,K,T,r,σ̂) = Cmkt`,
+      note: "For the CDF on [−4,0]: F(r)=(r+4)²/20. Set equal to 0.05 and solve. The normal approximation always understates VaR when there is negative skewness."
+    },
+    parts: [
+      { label: "(a)", pts: 5, text: "A portfolio's daily return r follows the asymmetric tent density: f(r) = (r+4)/10 on [−4,0] and f(r) = 2(1−r)/5 on (0,1]. The portfolio has value V = $1,000,000. (i) State the CDF F(r) on [−4,0]. (ii) Find the 95% VaR quantile r* and compute the 1-day 95% VaR. (iii) Compute the 1-day 95% Expected Shortfall by direct integration." },
+      { label: "(b)", pts: 3, text: "For the same distribution: the variance is Var(r) = 7/6 (≈ 1.167) so σ ≈ 1.080% and E[r] = −1%. A colleague proposes using the normal distribution with the same mean and variance to approximate VaR. (i) Compute the normal-approximation 95% VaR. (ii) Does the normal model over- or under-state the true VaR? Explain why in terms of the distribution's skewness." },
+      { label: "(c)", pts: 3, text: "Define skewness. Explain why equity returns typically exhibit negative skewness, and state two specific consequences for risk management models that assume normality." },
+      { label: "(d)", pts: 3, text: "Define implied volatility. A stock trades at S = $32. Three call options with T = 1 month and strikes K = $30, $32, $35 trade at premiums of $2.50, $1.00, and $0.75 respectively. Without computing, explain why their implied volatilities differ, and what this implies about the Black-Scholes model." }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">(i) CDF on [−4,0]:</span>
+<span class="fline">F(r) = ∫_{-4}^{r} (x+4)/10 dx = (r+4)²/20</span>
+<span class="k">(ii) 95% VaR — solve F(r*) = 0.05:</span>
+<span class="fline">(r*+4)²/20 = 0.05
+(r*+4)² = 1
+r* + 4 = 1  (taking positive root since r* ∈ [−4,0])
+r* = −3%
+
+VaR₉₅% = |r*| × V = 0.03 × 1,000,000 = $30,000</span>
+<span class="k">(iii) 95% ES by direct integration:</span>
+<span class="fline">ES = −(1/0.05) × ∫_{-4}^{-3} r·(r+4)/10 dr
+
+∫_{-4}^{-3} r(r+4)/10 dr = (1/10)∫_{-4}^{-3}(r²+4r) dr
+= (1/10)[r³/3 + 2r²]_{-4}^{-3}
+= (1/10)[(−9+18)−(−64/3+32)]
+= (1/10)[9 − (32−64/3)]
+= (1/10)[9 − (96/3−64/3)]
+= (1/10)[9 − 32/3]
+= (1/10)[27/3−32/3] = (1/10)(−5/3) = −1/6
+
+E[r|r≤−3%] = (−1/6)/0.05 = −10/3 ≈ −3.333%
+ES₉₅% = 3.333% × 1,000,000 = $33,333</span>
+<div class="note">ES = $33,333 &gt; VaR = $30,000 ✓. The extra $3,333 is the average additional severity of losses beyond the $30,000 threshold — information that VaR completely suppresses.</div>`
+      },
+      {
+        label: "(b)",
+        body: `<span class="k">(i) Normal-approximation 95% VaR:</span>
+<span class="fline">μ = −1%,  σ = 1.080%
+VaRN = (−μ + z0.05·σ)·V  but z0.05 = −1.645 so:
+VaRN = (−(−1%) + 1.645×1.080%)·V ... careful with signs:
+5th pctile return = μ + z0.05·σ = −1% + (−1.645)(1.080%) = −1% − 1.777% = −2.777%
+VaRN = 0.02777 × 1,000,000 ≈ $27,770</span>
+<span class="k">(ii) The normal model UNDERSTATES VaR</span> ($27,770 vs. true $30,000).<br><br>
+<span class="k">Why — skewness:</span> The true distribution is negatively skewed with a left tail extending to −4%. The normal distribution with the same mean and variance cannot replicate this heavy left tail — it assigns too little probability to large losses and places the 5th percentile at −2.777% rather than the true −3%.
+<div class="warn">Negative skewness → fat left tail → normal model systematically understates VaR. Capital reserves based on normality will be too low.</div>`
+      },
+      {
+        label: "(c)",
+        body: `<span class="k">Skewness</span> = E[(X−μ)³/σ³]. A symmetric distribution (normal) has skewness zero. Negative skewness means the left tail is heavier than the right — large negative returns are more likely than equally large positive returns.<br><br>
+<span class="k">Why equities are negatively skewed:</span> Markets crash quickly (large negative returns concentrate in short bursts during panics), but rally gradually (positive returns accumulate slowly over time). Leverage, margin calls, and forced selling amplify and accelerate downside moves.<br><br>
+<span class="k">Two consequences for normal-assumption models:</span><br>
+1. <strong>VaR is understated:</strong> The normal distribution places the loss threshold too close to zero; true tail losses exceed the VaR more often than the stated 1% (or 5%)<br>
+2. <strong>Capital reserves are insufficient:</strong> Using normality underestimates required economic capital, potentially leaving the firm exposed to losses larger than their risk budget accounts for`
+      },
+      {
+        label: "(d)",
+        body: `<span class="k">Implied volatility σ̂</span> is the value of σ that makes the Black-Scholes model price exactly equal the observed market price: BS(S,K,T,r,σ̂) = C_market. It is not directly observable — it is inferred by numerically inverting the BSM formula.<br><br>
+<span class="k">Why the three options have different implied vols:</span> If the Black-Scholes model were correct (log-normal returns, constant σ), implied vol would be identical across all strikes. The differences arise because:<br>
+• Equity returns are <strong>negatively skewed</strong> with fat tails — OTM puts and deep ITM calls are more valuable than BSM predicts<br>
+• The K = $30 option (ITM) is more expensive relative to BSM → higher σ̂<br>
+• The K = $35 option (OTM) is relatively cheaper → lower σ̂<br>
+• This downward pattern is the <strong>volatility skew</strong><br><br>
+<div class="warn">Implication: The BSM model's constant-σ assumption is empirically refuted. The volatility surface σ̂(K,T) is direct market evidence against log-normality. Practitioners use market implied vol — not historical σ — for pricing and hedging.</div>`
+      }
+    ]
+  },
+  {
+    id: 7,
+    title: "Factor Models, APT & Idiosyncratic Risk",
+    pts: 12,
+    diff: "Medium",
+    topics: ["K-factor model", "APT pricing", "Alpha", "Idiosyncratic risk", "Sherman-Morrison"],
+    hint: {
+      formulas: `R = A + BF + ε
+E[Ri] = λ0 + Σk bik·λk
+αi = E[Ri]_market − E[Ri]_APT
+
+Var(Ri) = b⊤i·Var(F)·bi + Var(εi)
+            [systematic]  [idiosyncratic]
+
+Sherman-Morrison (one-factor):
+  Σ = aaᵀ+I  →  Σ⁻¹ = I − aaᵀ/(1+aᵀa)`,
+      note: "APT alpha = market return minus model-implied return. Positive α = undervalued. Only systematic risk is priced because idiosyncratic risk diversifies away."
+    },
+    parts: [
+      { label: "(a)", pts: 3, text: "State the two conditions required for a valid K-factor model R = A + BF + ε. What additional condition converts it into an APT model, and what is the resulting expected-return pricing equation?" },
+      { label: "(b)", pts: 4, text: "A three-factor APT model has: λ₀ = 2%, λ₁ = 4% (market risk premium), λ₂ = 3% (size premium), λ₃ = 2% (value premium). Asset X has factor loadings bX1 = 1.2, bX2 = 0.5, bX3 = −0.3. The market expects Asset X to return 12.2%. (i) Compute the APT-implied expected return. (ii) Compute alpha. (iii) Is Asset X over- or under-valued? What happens in an efficient market?" },
+      { label: "(c)", pts: 3, text: "Explain the concept of idiosyncratic risk in a factor model. Why does it earn no risk premium under the APT? What is the key portfolio theory argument that justifies this?" },
+      { label: "(d)", pts: 2, text: "In the strict one-factor model xi = aiF̃ + εi where F̃ ~ N(0,1) and εi ~ N(0,1), the covariance matrix is Σ = aaᵀ + I. Using the Sherman-Morrison formula, write down Σ⁻¹. Why is this formula useful for large portfolios?" }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">Two conditions for a valid K-factor model:</span><br>
+1. <strong>Factor non-degeneracy:</strong> The covariance matrix Var(F) is invertible — the K factors are linearly independent (no redundant factors)<br>
+2. <strong>Idiosyncratic orthogonality:</strong> E[ε] = 0 and Cov(F, ε) = 0 — idiosyncratic shocks have zero mean and are uncorrelated with the common factors<br><br>
+<span class="k">APT additional condition:</span> Absence of arbitrage — in a large, well-diversified economy, no zero-cost portfolio with zero factor exposure can earn a positive expected return.<br><br>
+<span class="k">APT pricing equation:</span>
+<span class="fline">E[Ri] = λ₀ + Σk bik·λk</span>
+where λ₀ is the risk-free (zero-beta) rate and λk is the risk premium for factor k.`
+      },
+      {
+        label: "(b)",
+        body: `<span class="k">(i) APT-implied expected return:</span>
+<span class="fline">E[RX]_APT = 2% + 1.2×4% + 0.5×3% + (−0.3)×2%
+           = 2% + 4.8% + 1.5% − 0.6%
+           = 7.7%</span>
+<span class="k">(ii) Alpha:</span>
+<span class="fline">αX = E[RX]_market − E[RX]_APT = 12.2% − 7.7% = +4.5%</span>
+<span class="k">(iii) Asset X is UNDERVALUED</span> — it earns 4.5% more than its factor exposures justify.<br><br>
+In an efficient market, arbitrageurs would buy Asset X, pushing its price up and its expected return down until α → 0. The negative loading on the value factor (bX3 = −0.3) actually reduces the required return, making the positive alpha even more pronounced.`
+      },
+      {
+        label: "(c)",
+        body: `<span class="k">Idiosyncratic risk</span> is captured by εᵢ in the factor model — the component of asset i's return not explained by the common factors. It is firm-specific (think: CEO departure, product recall, patent litigation).<br><br>
+<span class="k">Why it earns no premium — the diversification argument:</span> In a large, well-diversified portfolio, the idiosyncratic terms εᵢ average out to zero by the <strong>Law of Large Numbers</strong>. With N assets and uncorrelated εᵢ, the contribution of idiosyncratic risk to portfolio variance is Var(εᵢ)/N, which → 0 as N → ∞.<br><br>
+Since rational investors hold diversified portfolios, they bear no idiosyncratic risk. The market therefore offers no compensation for it. <strong>Only systematic factor risk — which cannot be diversified away — earns a risk premium.</strong>
+<div class="note">This is the APT's core insight: expected returns are determined entirely by factor loadings, not by total volatility.</div>`
+      },
+      {
+        label: "(d)",
+        body: `<span class="k">Sherman-Morrison formula:</span> For A invertible and vectors u, v:
+<span class="fline">(A + uvᵀ)⁻¹ = A⁻¹ − A⁻¹uvᵀA⁻¹/(1 + vᵀA⁻¹u)</span>
+Applying with A = I, u = v = a:
+<span class="fline">Σ⁻¹ = (aaᵀ + I)⁻¹ = I − aaᵀ/(1 + aᵀa)</span>
+<span class="k">Why useful for large portfolios:</span> With N assets, the full covariance matrix Σ requires inverting an N×N matrix — computationally expensive (O(N³)). The Sherman-Morrison formula reduces this to a rank-one update of the identity, which can be computed in O(N) time. In a CAPM (CAPM: replace a with β vector), portfolio optimization and VaR computation become tractable even for large asset universes.`
+      }
+    ]
+  },
+  {
+    id: 8,
+    title: "Integrated Risk: Multi-Day VaR, Autocorrelation & Stein's Lemma",
+    pts: 16,
+    diff: "Hard",
+    topics: ["Autocorrelation VaR", "Stein's Lemma", "Zero correlation vs independence", "Subadditivity ES"],
+    hint: {
+      formulas: `Autocorrelation:
+Var(ΣΔPi) = σ²[N+2(N-1)ρ+2(N-2)ρ²+...+2ρᴺ⁻¹]
+
+ρ=0 ≠ independence (except bivariate normal)
+
+Stein's Lemma: Cov(X,h(Y)) = E[h'(Y)]·Cov(X,Y)
+  h(Y)=(Y−K)⁺ → h'(Y)=1{Y>K}
+  E[1{Y>K}] = P(Y>K) = 1−N(K/σY)`,
+      note: "For autocorrelation VaR: expand the sum carefully — N variance terms plus 2×(N-1) adjacent covariance pairs. For Stein: the derivative of the call payoff is the indicator function."
+    },
+    parts: [
+      { label: "(a)", pts: 5, text: "A trading portfolio has daily P&L changes ΔPi with variance σ² = 9M² (σ = $3M) and first-order autocorrelation ρ = 0.15 between consecutive days. (i) Derive the formula for Var(Σᵢ₌₁ᴺ ΔPᵢ) when returns exhibit first-order autocorrelation. (ii) Compute the 5-day 99% VaR. (iii) Compare your answer to the naïve i.i.d. calculation and quantify the error from ignoring autocorrelation." },
+      { label: "(b)", pts: 3, text: "Does zero correlation between two random variables imply statistical independence? (i) Give a formal counterexample with proof. (ii) State the one important exception where ρ=0 does imply independence. (iii) Why does this distinction matter in portfolio risk management?" },
+      { label: "(c)", pts: 5, text: "Let (X,Y) be jointly normally distributed with E[X]=E[Y]=0, Var(Y)=σ²Y, and Cov(X,Y)=ρσXσY. Define h(Y) = (Y−K)⁺ = max(Y−K, 0). (i) State Stein's Lemma precisely. (ii) Apply it to compute Cov(X, (Y−K)⁺). (iii) Evaluate your result at K=0 and interpret the answer. (iv) What happens to the covariance as K→∞ and why?" },
+      { label: "(d)", pts: 3, text: "A risk manager argues: 'Since ES is subadditive and VaR is not, we should always use ES.' A colleague counters: 'VaR is more interpretable and easier to backtest.' Briefly evaluate both arguments. Which risk measure does current regulation (Basel III/IV) require for market risk capital, and why?" }
+    ],
+    solutions: [
+      {
+        label: "(a)",
+        body: `<span class="k">(i) Derivation of Var(ΣΔPᵢ) with first-order autocorrelation:</span>
+<span class="fline">Var(ΣΔPᵢ) = ΣᵢVar(ΔPᵢ) + 2Σᵢ&lt;ⱼCov(ΔPᵢ,ΔPⱼ)
+           = Nσ² + 2Σᵢ&lt;ⱼ σ²ρ^|i−j|</span>
+With first-order autocorrelation, only adjacent pairs contribute meaningfully (ρ^|i-j| decays). Collecting by lag:
+<span class="fline">= σ²[N + 2(N−1)ρ + 2(N−2)ρ² + ... + 2(1)ρᴺ⁻¹]</span>
+<span class="k">(ii) 5-day 99% VaR (ρ=0.15, σ=$3M, N=5):</span>
+<span class="fline">Bracket = 5 + 2(4)(0.15) + 2(3)(0.0225) + 2(2)(0.003375) + 2(1)(0.000506)
+        = 5 + 1.2 + 0.135 + 0.0135 + 0.001
+        = 6.3495
+
+Var = 9M² × 6.3495 = 57.146M²
+σ_5day = √57.146M ≈ $7.560M
+
+VaR(99%,5d) = 2.326 × 7.560M ≈ $17,588M  i.e. $17.59M</span>
+<span class="k">(iii) Comparison to i.i.d.:</span>
+<span class="fline">i.i.d. (ρ=0): σ_5day = 3M×√5 ≈ $6.708M → VaR ≈ $15.60M
+Error from ignoring autocorr: $17.59M − $15.60M = $1.99M (12.7% understatement)</span>
+<div class="warn">Positive autocorrelation inflates multi-day variance. Using the standard √5 rule underestimates 5-day VaR by nearly 13% in this case. In illiquid markets where returns exhibit positive serial correlation, this error can be material.</div>`
+      },
+      {
+        label: "(b)",
+        body: `<span class="k">(i) Formal counterexample:</span> Let X ~ N(0,1) and Y = X².<br>
+<span class="fline">Cov(X,Y) = E[XY] − E[X]E[Y]
+          = E[X·X²] − 0·E[X²]
+          = E[X³] − 0 = 0</span>
+E[X³] = 0 because X³ is an odd function of a symmetric distribution. Therefore ρXY = 0.<br>
+Yet Y = X² is a <em>deterministic</em> function of X. If you know X, you know Y exactly — they are perfectly (nonlinearly) dependent. ρ = 0 therefore does not imply independence. □<br><br>
+<span class="k">(ii) The exception:</span> If (X,Y) are jointly bivariate normally distributed, then ρ = 0 if and only if X and Y are independent. The bivariate normal density factors into a product of marginal densities if and only if the covariance term vanishes.<br><br>
+<span class="k">(iii) Why this matters in risk management:</span> Correlation matrices capture only <em>linear</em> dependence. During market stress, assets often crash together in ways that linear correlation misses — the "tail dependence" is nonlinear. Two assets with ρ ≈ 0 in normal times can move together dramatically during crises. Copulas, extreme-value theory, and scenario analysis are used to capture this non-linear dependence.`
+      },
+      {
+        label: "(c)",
+        body: `<span class="k">(i) Stein's Lemma:</span> If (X,Y) are jointly normally distributed and h is absolutely continuous with E[|h'(Y)|] &lt; ∞, then:
+<span class="fline">Cov(X, h(Y)) = E[h'(Y)] · Cov(X, Y)</span>
+<span class="k">(ii) Apply to h(Y) = (Y−K)⁺:</span>
+<span class="fline">h'(Y) = 1{Y>K}   (indicator function — 1 when Y>K, 0 otherwise)
+
+E[h'(Y)] = P(Y > K)
+Since Y ~ N(0, σ²Y):  P(Y > K) = 1 − N(K/σY)
+
+∴ Cov(X, (Y−K)⁺) = [1 − N(K/σY)] · ρσXσY</span>
+<span class="k">(iii) At K = 0 (at-the-money):</span>
+<span class="fline">N(0/σY) = N(0) = 0.5
+Cov(X, (Y−0)⁺) = [1−0.5]·ρσXσY = ½·ρσXσY</span>
+<span class="k">Interpretation:</span> An at-the-money call payoff has exactly half the linear covariance with X as the underlying Y does. The option "mutes" the co-movement by 50% because it only participates in half of Y's distribution (the positive half).<br><br>
+<span class="k">(iv) As K → ∞:</span> N(K/σY) → 1, so [1 − N(K/σY)] → 0, and Cov(X, (Y−K)⁺) → 0. A deep out-of-the-money call almost never pays off, so it barely co-moves with X — the covariance shrinks to zero. This result is used in the derivation of the Black-Scholes formula via the Cameron-Martin-Girsanov theorem.`
+      },
+      {
+        label: "(d)",
+        body: `<span class="k">Argument for ES:</span> ES is a coherent risk measure — it satisfies subadditivity, monotonicity, positive homogeneity, and translation invariance. Subadditivity ensures that diversification is always rewarded, preventing the VaR failure seen in the bond example of Q2. ES also provides information about the severity of tail losses, not just the threshold.<br><br>
+<span class="k">Argument for VaR:</span> VaR has a clear interpretation ("the loss I will not exceed with probability α") that is intuitive to managers and regulators. It is easier to backtest using violation ratios, while ES requires estimation of the tail mean, which is statistically noisier and harder to validate empirically.<br><br>
+<span class="k">Current regulation:</span> <strong>Basel III/IV and FRTB (Fundamental Review of the Trading Book)</strong> require banks to compute capital based on <strong>Expected Shortfall at 97.5%</strong> confidence (equivalent to 99% VaR in terms of loss severity) for market risk. The switch from VaR to ES was explicitly motivated by VaR's failure to capture tail risk during the 2008 financial crisis — institutions met their VaR limits while suffering catastrophic tail losses that VaR had been silent about.
+<div class="note">The 97.5% ES is approximately equivalent to 99% VaR for normal distributions, but gives strictly more information about tail severity for non-normal distributions — exactly where the regulation was previously inadequate.</div>`
+      }
+    ]
+  }
+];
+
+// ════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════
+const grades = {};
+
+// ════════════════════════════════════════════════
+// RENDER QUESTIONS
+// ════════════════════════════════════════════════
+function renderQuestions() {
+  const list = document.getElementById('q-list');
+  list.innerHTML = QUESTIONS.map(q => {
+    const diffClass = q.diff==='Easy'?'de':q.diff==='Medium'?'dm':'dh';
+    const partsHTML = q.parts.map((p,pi) => `
+      <div class="part">
+        <div class="part-label">${p.label} <span style="color:var(--ink4);font-weight:400">${p.pts} pts</span></div>
+        <div class="part-text">${p.text}</div>
+      </div>
+    `).join('');
+
+    const solHTML = q.solutions.map((s,si) => `
+      <div style="margin-bottom:14px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--navy-mid);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Solution ${s.label}</div>
+        <div>${s.body}</div>
+      </div>
+    `).join('<hr style="border:none;border-top:1px solid var(--rule);margin:12px 0">');
+
+    const gc = grades[q.id];
+    const gcChip = gc ? `<span class="diff-chip ${gc==='got'?'de':gc==='partial'?'dm':'dh'}">${gc==='got'?'✓ got it':gc==='partial'?'~ partial':'✗ missed'}</span>` : '';
+
+    return `<div class="q-block" id="qb-${q.id}">
+      <div class="q-head">
+        <div class="q-num-badge">${q.id}.</div>
+        <div class="q-title">${q.title}</div>
+        ${gcChip}
+        <span class="diff-chip ${diffClass}">${q.diff}</span>
+        <span class="q-pts">${q.pts} pts</span>
+      </div>
+      <div class="q-body">
+        <button class="hint-toggle" id="hint-btn-${q.id}" onclick="toggleHint(${q.id})">
+          <span>⌾</span>
+          <span>Show formula hint — which formulas from the official sheet apply</span>
+          <span class="ht-chevron">▾</span>
+        </button>
+        <div class="hint-panel" id="hint-${q.id}">
+          <div class="hint-label">Relevant formulas from the official sheet</div>
+          <div class="hint-formula">${q.hint.formulas}</div>
+          <div class="hint-note">${q.hint.note}</div>
+        </div>
+        ${partsHTML}
+        <button class="ans-toggle" id="ans-btn-${q.id}" onclick="toggleAns(${q.id})">
+          <span>💡</span>
+          <span>Reveal complete solution</span>
+          <span class="at-chev">▾</span>
+        </button>
+        <div class="ans-panel" id="ans-${q.id}">
+          <div class="ans-head">Full worked solution</div>
+          <div class="ans-body">${solHTML}</div>
+        </div>
+        <div class="grade-row">
+          <button class="gb gb-g" onclick="setGrade(${q.id},'got')">✓  Got it</button>
+          <button class="gb gb-p" onclick="setGrade(${q.id},'partial')">~  Partial</button>
+          <button class="gb gb-m" onclick="setGrade(${q.id},'miss')">✗  Missed</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+// INTERACTIONS
+// ════════════════════════════════════════════════
+function toggleHint(id) {
+  const btn = document.getElementById(`hint-btn-${id}`);
+  const panel = document.getElementById(`hint-${id}`);
+  btn.classList.toggle('open');
+  panel.classList.toggle('open');
+}
+
+function toggleAns(id) {
+  const btn = document.getElementById(`ans-btn-${id}`);
+  const panel = document.getElementById(`ans-${id}`);
+  btn.classList.toggle('open');
+  panel.classList.toggle('open');
+}
+
+function setGrade(id, g) {
+  grades[id] = g;
+  updateScorebar();
+  renderQuestions(); // re-render to update chip
+}
+
+function updateScorebar() {
+  const got  = Object.values(grades).filter(x=>x==='got').length;
+  const part = Object.values(grades).filter(x=>x==='partial').length;
+  const miss = Object.values(grades).filter(x=>x==='miss').length;
+  document.getElementById('sc-g').textContent = `${got} ✓`;
+  document.getElementById('sc-p').textContent = `${part} ~`;
+  document.getElementById('sc-m').textContent = `${miss} ✗`;
+  document.getElementById('pg-g').textContent = got;
+  document.getElementById('pg-p').textContent = part;
+  document.getElementById('pg-m').textContent = miss;
+}
+
+function showTab(t) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`screen-${t}`).classList.add('active');
+  const map = {exam:0,cheat:1,prog:2};
+  document.querySelectorAll('.tab-btn')[map[t]]?.classList.add('active');
+  if (t==='prog') renderProgress();
+}
+
+function renderProgress() {
+  const list = document.getElementById('prog-list');
+  list.innerHTML = QUESTIONS.map(q => {
+    const g = grades[q.id];
+    const chipClass = g==='got'?'sc-g':g==='partial'?'sc-p':g==='miss'?'sc-m':'';
+    const chipLabel = g==='got'?'✓ got':g==='partial'?'~ partial':g==='miss'?'✗ missed':'—';
+    return `<div class="pl-item">
+      <span class="pl-num">Q${q.id}</span>
+      <span class="pl-text">${q.title}</span>
+      ${g ? `<span class="pl-chip ${chipClass}">${chipLabel}</span>` : `<span style="font-size:10px;color:var(--ink4)">not graded</span>`}
+    </div>`;
+  }).join('');
+}
+
+function resetAll() {
+  if (!confirm('Reset all grades?')) return;
+  Object.keys(grades).forEach(k=>delete grades[k]);
+  updateScorebar();
+  renderQuestions();
+  renderProgress();
+}
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+renderQuestions();
+</script>
+</body>
+</html>
